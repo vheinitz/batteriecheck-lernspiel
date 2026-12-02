@@ -73,16 +73,21 @@
         : (gewaehlt ? `${gewaehlt} gewählt – jetzt auf ein Ziel klicken.` : 'Klickt eine Batterie an und dann ein Ziel. Klick auf eine eingesetzte Batterie nimmt sie wieder heraus.');
     };
 
+    const messZeilen = (z) => {
+      const zeilen = [];
+      if (z.gemessen.leer) zeilen.push((mitLast ? 'o: ' : '') + fmt(z.u0) + ' V');
+      if (z.gemessen.last) zeilen.push('L: ' + fmt(z.uL) + ' V');
+      return zeilen;
+    };
+
     const malen = () => {
       c.querySelector('#zaehler').textContent = `(${messungen} Messungen)`;
       const box = c.querySelector('#batts');
       box.innerHTML = '';
       for (const z of zellen) {
         const d = document.createElement('div');
+        const zeilen = messZeilen(z);
         d.className = 'batt' + (z.ziel !== null ? ' verbaut' : '') + (gewaehlt === z.nr ? ' gewaehlt' : '');
-        const zeilen = [];
-        if (z.gemessen.leer) zeilen.push((mitLast ? 'o: ' : '') + fmt(z.u0) + ' V');
-        if (z.gemessen.last) zeilen.push('L: ' + fmt(z.uL) + ' V');
         d.innerHTML = `<div class="nr">${z.nr}</div><div class="mess">${zeilen.join('<br>') || '?'}</div>`;
         d.onclick = () => {
           if (z.ziel !== null) return;
@@ -108,7 +113,9 @@
                         : (mitLast && drin.every(z => z.gemessen.leer) ? 'Σ ohne Last ' + fmt(drin[0].u0 + drin[1].u0) + ' V' : 'Σ ?');
             })() : '';
         d.innerHTML = `<div class="soll">${fmt(T)} V</div>
-          <div class="inhalt">${drin.map(z => `<span class="batt-mini" data-nr="${z.nr}" style="cursor:pointer;text-decoration:underline">${z.nr}</span>`).join(' + ') || '<span class="leise">leer</span>'}</div>
+          <div class="inhalt">${drin.map(z => `<div class="batt mini batt-mini" data-nr="${z.nr}" title="Klick: wieder herausnehmen">
+              <div class="nr">${z.nr}</div><div class="mess">${messZeilen(z).join('<br>') || '?'}</div></div>`).join('<span class="plus">+</span>')
+            || '<span class="leise">leer</span>'}</div>
           <div class="leise">${summeAnzeige}</div>`;
         d.onclick = (ev) => {
           const mini = ev.target.closest('.batt-mini');

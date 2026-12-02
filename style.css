@@ -151,12 +151,16 @@ table.tab th { background: #f1f5f9; }
 .batt.gewaehlt { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--blau); }
 .batt.verbaut { opacity: .35; cursor: default; }
 .batt.akku { background: linear-gradient(#dbeafe, #bfdbfe); }
-.ziele { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ziele { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
 .ziel { border: 2px dashed #94a3b8; border-radius: 12px; padding: 8px; min-height: 92px; cursor: pointer; background: #fff; text-align: center; }
 .ziel .soll { font-weight: 700; font-size: 20px; }
 .ziel.ok { border-style: solid; border-color: var(--gruen); background: #dcfce7; }
 .ziel.nein { border-style: solid; border-color: var(--rot); background: #fee2e2; }
-.ziel .inhalt { font-size: 14px; }
+.ziel .inhalt { font-size: 14px; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 4px; min-height: 58px; margin: 6px 0 2px; }
+.ziel .plus { font-weight: 700; font-size: 18px; color: var(--leise); }
+.batt.mini { width: 60px; padding: 4px 2px; font-size: 13px; }
+.batt.mini::before { left: 24px; width: 10px; top: -6px; height: 5px; }
+.batt.mini .mess { min-height: 0; font-size: 11px; }
 textarea { width: 100%; font-family: monospace; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--rahmen); }
 input[type=range] { width: 100%; }
 select { font: inherit; padding: 6px 10px; border-radius: 8px; }
