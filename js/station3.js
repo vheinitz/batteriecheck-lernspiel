@@ -206,8 +206,9 @@
         <text x="540" y="84" font-size="26" text-anchor="middle" font-weight="800" fill="#2563eb">2,50 V</text>
         <text x="320" y="135" font-size="14" text-anchor="middle" fill="#475569">So bekommt das Mikrofon 2,50 V – ohne Netzteil.</text>
       </svg>
-      <p>Mit einer Reihe von Paaren – von <b>3,0 V</b> (zwei frische) bis <b>1,0 V</b> (zwei fast leere) – findet ihr heraus,
-      bei welcher Spannung das Mikrofon <b>schwächer wird</b> und wann es <b>ausgeht</b>.</p>
+      <p>Mit einer Reihe von Paaren – von <b>3,0 V</b> (zwei frische) bis <b>1,0 V</b> (zwei fast leere) – findet ihr die
+      <b>Mindestspannung</b> des Mikrofons: die Grenze, unterhalb der es <b>schwächer wird</b> oder <b>ausgeht</b>.
+      Fachwort: <b>Mindestbetriebsspannung</b>.</p>
       <div class="meldung info"><b>Wichtig:</b> Das Mikrofon zieht Strom. Was zählt, ist die Spannung <b>unter Last</b>.
       Deshalb messt ihr jedes Paar kurz vor dem Einsetzen mit dem Lastwiderstand (Station 1).</div>
       <p>Im Spiel übt ihr das Paare-Finden. Danach könnt ihr eure <b>echten</b> Messwerte eintippen, und der Paarfinder schlägt Paare vor.</p>
@@ -285,7 +286,7 @@
       antworten: ['1,25 V', '2,50 V', '1,40 V'],
       richtig: 1, erklaerung: 'In Reihe addieren sich die Spannungen: 1,40 V + 1,10 V = 2,50 V.' },
     { frage: 'Wozu brauchen wir Paare von 3 V bis 1 V?',
-      antworten: ['Um herauszufinden, ab welcher Spannung das Mikrofon schwächer wird und ausgeht', 'Damit das Mikrofon lauter wird', 'Um die Batterien schneller zu entladen'],
+      antworten: ['Um die Mindestspannung des Mikrofons zu finden – die Grenze, unterhalb der es schwächer wird oder ausgeht', 'Damit das Mikrofon lauter wird', 'Um die Batterien schneller zu entladen'],
       richtig: 0, erklaerung: 'So ersetzen die Batteriepaare ein regelbares Netzteil – und wir finden die Mindestbetriebsspannung.' },
     { frage: 'Ein Paar hat ohne Last 2,20 V, mit Last aber nur 1,85 V. Welcher Wert gehört ins Protokoll „Mindestbetriebsspannung“?',
       antworten: ['2,20 V – das ist die echte Spannung', '1,85 V – das bekommt das Mikrofon wirklich, wenn es Strom zieht', 'Der Mittelwert'],
