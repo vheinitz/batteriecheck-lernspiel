@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>BatterieCheck 2.0 – Messblätter</title>
+<!-- Im Browser öffnen und drucken (A4 hoch). Jedes Blatt ist eine eigene Seite. -->
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #000; margin: 0; }
+  .druck { position: fixed; top: 10px; right: 10px; padding: 10px 16px; font-size: 14pt; cursor: pointer; }
+  @media print { .druck { display: none; } }
+  .page { page-break-after: always; padding: 4mm 0; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 16pt; margin: 0 0 2mm 0; }
+  .kopf { display: flex; gap: 8mm; margin: 2mm 0 3mm 0; }
+  .kopf div { flex: 1; border-bottom: 1px solid #000; padding-top: 5mm; font-size: 9pt; }
+  .anleitung { border: 1px solid #000; padding: 2mm 3mm; font-size: 10pt; margin-bottom: 3mm; }
+  .anleitung ol { margin: 1mm 0 0 0; padding-left: 5mm; }
+  .warn { border: 2px solid #b91c1c; padding: 2mm 3mm; font-size: 10pt; margin-bottom: 3mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000; padding: 0 2mm; height: 7mm; font-size: 10pt; }
+  th { background: #e6e6e6; font-size: 9pt; height: auto; padding: 1mm 2mm; }
+  td.vor { text-align: center; color: #333; }
+  .klein td { height: 6.2mm; }
+  .frage { margin-top: 4mm; border: 1px solid #000; height: 20mm; padding: 1mm 2mm; font-size: 9pt; }
+</style>
+</head>
+<body>
+<button class="druck" onclick="window.print()">🖨 Drucken</button>
+
+<!-- ============ BLATT 1: STROM AM MIKROFON ============ -->
+<section class="page">
+  <h1>Blatt 1 – Wie viel Strom braucht das Mikrofon?</h1>
+  <div class="kopf"><div>Datum</div><div>Name</div><div>Mikrofon (Hersteller, Modell)</div><div>Anzahl/Typ Zellen</div></div>
+  <div class="anleitung"><b>So geht's:</b>
+    <ol>
+      <li>Zwischenstück (doppelseitige Platine mit zwei Kabeln) zwischen Feder und Minuspol schieben.</li>
+      <li>Kabel an <b>COM</b> und <b>10 A</b> (oder mA) des Multimeters. Drehschalter auf <b>A</b> (Gleichstrom).</li>
+      <li>Mikrofon einschalten, Kanal stumm. Nach 10 s ablesen.</li>
+      <li>Geht das Mikrofon im mA-Bereich aus? Dann die 10-A-Buchse nehmen.</li>
+    </ol></div>
+  <div class="warn"><b>Achtung:</b> Im A-Bereich das Multimeter <b>nie direkt an die Batterie</b> halten – Kurzschluss!</div>
+  <table>
+    <thead><tr><th>Nr.</th><th>Zustand des Mikrofons (an, stumm, sendet …)</th><th>Buchse (mA / 10 A)</th><th>Strom (mA)</th><th>Spannung der Zellen dabei (V)</th><th style="width:28%">Bemerkung</th></tr></thead>
+    <tbody>
+      <tr><td class="vor">1</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">2</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">3</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">4</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">5</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">6</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="frage"><b>Lastwiderstand ausrechnen:</b> R = U ÷ I = ______ V ÷ ______ A = ______ Ω (pro Zelle: U einer Zelle nehmen)</div>
+</section>
+
+<!-- ============ BLATT 2: BATTERIELISTE ============ -->
+<section class="page">
+  <h1>Blatt 2 – Batterieliste: ohne und mit Last</h1>
+  <div class="kopf"><div>Datum</div><div>Name</div><div>Lastwiderstand (Ω)</div></div>
+  <div class="anleitung"><b>So geht's:</b>
+    <ol>
+      <li>Batterie nummerieren (B01, B02 …), Typ und Art eintragen.</li>
+      <li><b>Ohne Last:</b> Multimeter (V) direkt an die Batterie, ablesen.</li>
+      <li><b>Mit Last:</b> Widerstand anklemmen, <b>genau 5 Sekunden</b> warten, ablesen, Widerstand sofort abnehmen.</li>
+    </ol></div>
+  <table class="klein">
+    <thead><tr><th>Nr.</th><th>AA / AAA</th><th>Batterie / Akku</th><th>Woher? (Pult, Spielzeug, neu …)</th><th>ohne Last (V)</th><th>mit Last (V)</th><th>Unterschied (V)<br><small>später ausrechnen</small></th></tr></thead>
+    <tbody id="t2"></tbody>
+  </table>
+</section>
+
+<!-- ============ BLATT 3: PAARE IM MIKROFON ============ -->
+<section class="page">
+  <h1>Blatt 3 – Batteriepaare im Mikrofon: Ab wann versagt es?</h1>
+  <div class="kopf"><div>Datum</div><div>Name</div><div>Mikrofon</div><div>Empfänger / Kanal</div></div>
+  <div class="anleitung"><b>So geht's:</b>
+    <ol>
+      <li>Paare nach dem Paarfinder zusammenstellen (vom vollsten zum leersten).</li>
+      <li>Das Paar <b>mit Last</b> messen (beide Zellen in Reihe am Lastwiderstand, 5 s), eintragen.</li>
+      <li>Paar ins Mikrofon, einschalten, 1 Minute laufen lassen, hineinsprechen.</li>
+      <li>Beobachten: ✔ = alles gut · L = Batterie-Warnlampe · R = rauscht/knackt · ✘ = geht aus / kein Signal.</li>
+    </ol></div>
+  <table class="klein">
+    <thead><tr><th>Paar</th><th>Batterien (Nr. + Nr.)</th><th>Paar ohne Last (V)</th><th>Paar mit Last (V)</th><th>Ergebnis ✔ L R ✘</th><th style="width:30%">Was hören / sehen wir?</th></tr></thead>
+    <tbody id="t3"></tbody>
+  </table>
+  <div class="frage"><b>Ab welcher Spannung (mit Last) wurde das Mikrofon schwächer? ______ V &nbsp;&nbsp; Ab wann ging es aus? ______ V</b></div>
+</section>
+
+<!-- ============ BLATT 4: PROBENPROTOKOLL ============ -->
+<section class="page">
+  <h1>Blatt 4 – Probenprotokoll: Wie viel Spannung verliert eine Batterie?</h1>
+  <div class="kopf"><div>Name</div><div>Lastwiderstand (Ω)</div></div>
+  <div class="anleitung"><b>So geht's:</b>
+    <ol>
+      <li><b>Vor der Probe:</b> beide Zellen mit Last messen (5 s), Uhrzeit notieren.</li>
+      <li>Mikrofon läuft die ganze Probe (Kanal stumm, wenn es nicht gebraucht wird).</li>
+      <li><b>Nach der Probe:</b> Mikrofon aus, Zellen <b>wieder genauso</b> mit Last messen, Uhrzeit notieren.</li>
+    </ol></div>
+  <table class="klein">
+    <thead><tr><th>Datum</th><th>Mikrofon</th><th>Batterien (Nr.)</th><th>Start (Uhrzeit)</th><th>vorher mit Last (V)</th><th>Ende (Uhrzeit)</th><th>nachher mit Last (V)</th><th>Dauer (h)</th><th>Verlust (V)</th></tr></thead>
+    <tbody id="t4"></tbody>
+  </table>
+  <div class="frage"><b>Rechnung:</b> nötige Startspannung = Abschaltspannung (Blatt 3) + Verlust pro Stunde × Probendauer + Reserve = ______ V</div>
+</section>
+
+<!-- ============ BLATT 5: MESSKOPF-KONTROLLE ============ -->
+<section class="page">
+  <h1>Blatt 5 – Messkopf gegen Multimeter</h1>
+  <div class="kopf"><div>Datum</div><div>Name</div><div>Multimeter (Modell)</div><div>Genauigkeit laut Anleitung</div></div>
+  <div class="anleitung"><b>So geht's:</b>
+    <ol>
+      <li>Messkopf in den Kontrollmodus schalten (Befehl <b>k</b>).</li>
+      <li>Batterie einlegen, Messkopf-Wert und Multimeter-Wert gleichzeitig ablesen.</li>
+      <li>Batterie <b>umgedreht</b> einlegen und nochmal: gleicher Betrag, anderes Vorzeichen?</li>
+      <li>Fünf Batterien von voll bis leer.</li>
+    </ol></div>
+  <table>
+    <thead><tr><th>Nr.</th><th>Multimeter (V)</th><th>Messkopf (V)</th><th>Messkopf umgedreht (V)</th><th>Abweichung (mV)</th><th style="width:28%">Bemerkung</th></tr></thead>
+    <tbody>
+      <tr><td class="vor">1</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">2</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">3</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">4</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">5</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="vor">6</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="frage"><b>Mit Servo bzw. Relais in Betrieb:</b> ändert sich der Messkopf-Wert? ______ mV</div>
+</section>
+
+<script>
+  const zeilen = (id, n, spalten, prefix) => {
+    const t = document.getElementById(id);
+    for (let i = 1; i <= n; i++) {
+      t.insertAdjacentHTML('beforeend', '<tr><td class="vor">' + (prefix ? prefix + String(i).padStart(2, '0') : '') + '</td>' + '<td></td>'.repeat(spalten - 1) + '</tr>');
+    }
+  };
+  zeilen('t2', 30, 7, 'B');
+  zeilen('t3', 22, 6, 'P');
+  zeilen('t4', 22, 9, '');
+</script>
+</body>
+</html>
