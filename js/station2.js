@@ -9,7 +9,8 @@
   const I_SERVO = 0.50;   // A: Servo beim Bewegen bzw. Andrücken
   const I_REL = 0.07;     // A: normales 5-V-Relais
   const U_BAT = 1.300;    // V: echte Batteriespannung (das zeigt das Multimeter)
-  const VCC_KALIB = U_USB - I_ARD * R_KABEL;   // 2026 wurde in Ruhe kalibriert
+  // 2026 wurde mit einer richtig herum liegenden Referenzbatterie kalibriert: Servo drückte, Relais war aus
+  const VCC_KALIB = U_USB - (I_ARD + I_SERVO) * R_KABEL;
 
   function rechne(z) {
     const iMotoren = (z.servo ? I_SERVO : 0) + (z.relais ? I_REL : 0);
@@ -121,13 +122,15 @@
   }
 
   function szene(c, key, modus) {
-    const z = { servo: false, relais: false, faktor: false, morph: modus === 'loesung', eigeneVersorgung: false, ads: false };
+    const z = { servo: true, relais: false,   // der Servo drückte bei jeder Messung die Kontakte an
+                faktor: false, morph: modus === 'loesung', eigeneVersorgung: false, ads: false };
     const getestet = new Set();
     const texte = {
-      echt: `<p>So sah unser Sortierer 2026 aus: Der Arduino misst die Batterie an <b>A0</b>. Danach drückt der <b>Servo</b> die Kontakte an,
-             und das <b>Relais</b> sucht die richtige Polung. Alles hängt am selben USB-Kabel.</p>
-             <p><b>Probiert:</b> Schaltet Servo und Relais ein und vergleicht die Anzeige des Sortierers mit dem Multimeter!
-             Und dann mit dem „Kalibrierfaktor von 2026“.</p>`,
+      echt: `<p>So sah unser Sortierer 2026 aus: Der Arduino misst die Batterie an <b>A0</b>. Während der Messung
+             drückt der <b>Servo</b> die Kontakte an die Batterie – bei jeder Messung. Liegt die Batterie <b>verkehrt herum</b>,
+             schaltet das <b>Relais</b> die Polung um. Alles hängt am selben USB-Kabel.</p>
+             <p><b>Probiert:</b> Vergleicht die Anzeige des Sortierers mit dem Multimeter. Schaltet dann den
+             „Kalibrierfaktor von 2026“ ein – und dreht die Batterie um!</p>`,
       morph: `<p>Für die Stromversorgung sind Servo und Relais nichts anderes als <b>Widerstände</b>, die Strom ziehen.
              Auch das USB-Kabel hat einen kleinen Widerstand. Drückt auf <b>„Als Widerstände zeigen“</b> und schaut, was passiert!</p>`,
       loesung: `<p>Zwei Ideen für BatterieCheck 2.0 – probiert sie einzeln aus, jeweils mit laufendem Servo:</p>
@@ -137,8 +140,8 @@
     c.innerHTML = `<div class="karte">${texte[modus]}
       ${szeneSVG()}
       <div class="reihe">
-        <button class="btn grau" id="bServo">⚙ Servo bewegen</button>
-        <button class="btn grau" id="bRelais">🔀 Relais an</button>
+        <button class="btn grau an" id="bServo">⚙ Servo drückt Kontakte</button>
+        <button class="btn grau" id="bRelais">🔀 Batterie umdrehen (Relais schaltet)</button>
         ${modus === 'echt' ? '<button class="btn grau" id="bFaktor">🧮 Kalibrierfaktor von 2026</button>' : ''}
         ${modus === 'morph' ? '<button class="btn orange" id="bMorph">🔍 Als Widerstände zeigen</button>' : ''}
         ${modus === 'loesung' ? '<button class="btn grau" id="bNetz">① Eigenes Netzteil für Motoren</button><button class="btn grau" id="bAds">② ADS1115 statt analogRead</button>' : ''}
@@ -204,15 +207,19 @@
       // Rückmeldungen und Sterne
       const m = c.querySelector('#meldung');
       if (modus === 'echt') {
-        if (z.servo) getestet.add('servo');
-        if (z.servo && z.faktor) getestet.add('faktor');
-        if (getestet.has('faktor')) {
-          m.innerHTML = `<div class="meldung gut">Genau das ist 2026 passiert: Der Faktor wurde gemessen, als <b>nichts lief</b>.
-            Sobald Servo oder Relais Strom ziehen, stimmt er nicht mehr. Im Ruhezustand passt die Anzeige, beim Sortieren nicht.
-            <b>Warum?</b> → nächster Schritt.</div>`;
+        if (z.faktor && z.servo && !z.relais) getestet.add('faktorRelaisAus');
+        if (z.faktor && z.servo && z.relais) getestet.add('faktorRelaisAn');
+        if (getestet.has('faktorRelaisAus') && getestet.has('faktorRelaisAn')) {
+          m.innerHTML = `<div class="meldung gut">Genau das ist 2026 passiert: Kalibriert wurde mit einer Referenzbatterie, die
+            <b>richtig herum</b> lag – der Servo drückte, das Relais war aus. Für diesen Zustand stimmt der Faktor.
+            Lag eine Batterie <b>verkehrt herum</b>, schaltete das Relais: noch mehr Strom durchs Kabel, Vcc sank weiter –
+            und die Anzeige lag daneben. Der Fehler hing also von der <b>Lage der Batterie</b> ab, nicht vom Zufall.
+            <b>Warum sinkt Vcc?</b> → nächster Schritt.</div>`;
           App.sterneSetzen(key, 1); App.schrittFertig(key);
-        } else if (z.servo) m.innerHTML = '<div class="meldung schlecht">Die Batterie hat sich nicht verändert – aber die Anzeige springt! Probiert jetzt den Kalibrierfaktor.</div>';
-        else m.innerHTML = '';
+        } else if (z.faktor && !z.relais && z.servo) m.innerHTML = '<div class="meldung info">Mit Faktor stimmt die Anzeige. Jetzt dreht die Batterie um!</div>';
+        else if (z.faktor && z.relais && z.servo) m.innerHTML = '<div class="meldung schlecht">Batterie verkehrt herum: Das Relais schaltet – und trotz Faktor stimmt die Anzeige nicht mehr. Dreht sie wieder richtig herum!</div>';
+        else if (!z.faktor && z.servo) m.innerHTML = '<div class="meldung schlecht">Die Batterie hat 1,30 V – aber der Sortierer zeigt mehr! Schaltet den Kalibrierfaktor von 2026 ein.</div>';
+        else m.innerHTML = '<div class="meldung info">Ohne Servo hätte die Batterie keinen Kontakt – 2026 drückte er bei jeder Messung.</div>';
       }
       if (modus === 'morph' && z.morph && z.servo) {
         m.innerHTML = `<div class="meldung gut"><b>Erkannt:</b> Servo, Relais und Arduino ziehen ihren Strom alle durch <b>dasselbe Kabel</b>.
@@ -258,9 +265,11 @@
     { frage: 'Batterie: echt 1,30 V. Vcc ist auf 4,5 V gesunken, das Programm rechnet mit 5 V. Was zeigt der Sortierer?',
       antworten: ['Zu wenig', 'Genau 1,30 V', 'Zu viel'],
       richtig: 2, erklaerung: 'ADC = 1,30 / 4,5 · 1023 ≈ 296. Mit 5 V gerechnet: 296 · 5 / 1023 ≈ 1,45 V – zu viel!' },
-    { frage: 'Warum hat der Kalibrierfaktor von 2026 nur manchmal gestimmt?',
-      antworten: ['Weil er nur in dem Zustand gilt, in dem er gemessen wurde (Motoren aus)', 'Weil die Batterie zu alt war', 'Weil man ihn jeden Tag neu messen muss'],
-      richtig: 0, erklaerung: 'Vcc ändert sich je nachdem, was gerade läuft. Ein fester Faktor kann das nicht ausgleichen.' },
+    { frage: 'Warum stimmte der Kalibrierfaktor von 2026 nicht bei jeder Batterie?',
+      antworten: ['Weil das Relais je nach Lage der Batterie an oder aus war – mit Relais floss mehr Strom und Vcc war kleiner als beim Kalibrieren',
+                  'Weil die Batterien unterschiedlich alt waren',
+                  'Weil der Servo die Kontakte nicht immer angedrückt hat'],
+      richtig: 0, erklaerung: 'Kalibriert wurde in einem Zustand: Servo drückt, Relais aus. Ein fester Faktor gleicht nur diesen einen Zustand aus. Schaltete das Relais (Batterie verkehrt herum), fehlten weitere ~0,06 V an Vcc – und die Anzeige lag daneben.' },
     { frage: 'Welche zwei Maßnahmen nehmen wir für BatterieCheck 2.0?',
       antworten: ['Dickeres USB-Kabel und schnellerer Servo', 'Eigenes Netzteil für die Motoren und ein Messchip mit eigener Referenz (ADS1115)', 'Längere Wartezeit und größerer Servo'],
       richtig: 1, erklaerung: 'So fließt der Motorstrom nicht mehr durchs Messkabel – und die Messung hängt nicht mehr an Vcc.' },
