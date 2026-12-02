@@ -28,6 +28,14 @@
         <text x="${x + 20}" y="${(y1 + y2) / 2 - 4}" font-size="13" fill="#ea580c" font-weight="700">${text[0]}</text>
         <text x="${x + 20}" y="${(y1 + y2) / 2 + 13}" font-size="12" fill="#ea580c" id="${id}-i">${text[1]}</text></g>`;
     return `<svg class="schaltung" viewBox="0 0 980 430" id="szene">
+      <defs><marker id="pfeilU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker></defs>
+      <!-- Spannungsabfall am USB-Kabel (Zählpfeil von 5,00 V nach Vcc) -->
+      <g id="uKabel">
+        <path d="M114 112 H226" stroke="#dc2626" stroke-width="2.5" marker-end="url(#pfeilU)"/>
+        <text id="uKabelText" x="170" y="132" font-size="13" text-anchor="middle" font-weight="700" fill="#dc2626">am Kabel: 0,04 V</text>
+        <text x="100" y="52" font-size="12" text-anchor="middle" fill="#4338ca" font-weight="700">5,00 V</text>
+      </g>
       <!-- Schienen -->
       <path d="M70 180 V60 H110" class="draht"/>
       <path id="kabel" d="M110 60 q 15 -14 30 0 t 30 0 t 30 0 t 30 0" class="draht blende" style="stroke:#475569"/>
@@ -43,7 +51,7 @@
       <text x="70" y="240" font-size="16" text-anchor="middle" font-weight="700">5,00 V</text>
       <text x="170" y="36" font-size="12" text-anchor="middle" fill="#475569">USB-Kabel</text>
       <g id="rKabelH" class="blende unsichtbar"><rect x="130" y="48" width="80" height="24" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
-        <text x="170" y="95" font-size="13" text-anchor="middle" fill="#ea580c" font-weight="700">R_Kabel 0,8 Ω</text></g>
+        <text x="170" y="92" font-size="12" text-anchor="middle" fill="#ea580c" font-weight="700">R_Kabel 0,8 Ω</text></g>
 
       <!-- Arduino -->
       <path d="M345 60 V120 M345 300 V390" class="draht"/>
@@ -167,6 +175,10 @@
       // Strom im Kabel: je mehr Strom, desto schneller
       svg.querySelector('#kstrom').style.setProperty('--dauer', clamp(0.06 / r.iKabel, 0.12, 1.5).toFixed(2) + 's');
       svg.querySelector('#vcclabel').textContent = 'Vcc = ' + fmt(r.vcc) + ' V';
+      const uK = r.iKabel * R_KABEL;
+      const uKt = svg.querySelector('#uKabelText');
+      uKt.textContent = 'am Kabel: ' + fmt(uK) + ' V';
+      uKt.setAttribute('font-size', uK > 0.1 ? 16 : 13);
 
       const anz = c.querySelector('#aAnz'), fe = c.querySelector('#aFehler');
       anz.querySelector('.wert').textContent = fmt(r.anzeige, 3) + ' V';
