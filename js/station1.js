@@ -140,19 +140,19 @@
       <svg class="schaltung" viewBox="0 0 640 300" id="mic">
         <rect x="40" y="70" width="520" height="90" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
         <text x="50" y="62" font-size="14" fill="#475569">Batteriefach des Mikrofons</text>
-        <path d="M52 115 l6 -16 l6 32 l6 -32 l6 32 l6 -32 l6 16" stroke="#64748b" stroke-width="3" fill="none"/>
+        <path id="feder" class="blende" style="transform-origin:left center" d="M52 115 l8 -16 l8 32 l8 -32 l8 32 l8 -32 l8 16" stroke="#64748b" stroke-width="3" fill="none"/>
         <g id="zelle1"><rect x="100" y="92" width="200" height="46" rx="8" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
           <rect x="300" y="105" width="8" height="20" fill="#92400e"/><text x="200" y="121" font-size="14" text-anchor="middle">AAA 1,5 V  –  +</text></g>
         <g id="zelle2"><rect x="312" y="92" width="200" height="46" rx="8" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
           <rect x="512" y="105" width="8" height="20" fill="#92400e"/><text x="412" y="121" font-size="14" text-anchor="middle">AAA 1,5 V  –  +</text></g>
-        <rect x="524" y="96" width="10" height="38" fill="#64748b"/>
+        <rect x="520" y="96" width="10" height="38" fill="#64748b"/>
         <g id="zwischen" class="blende" style="transform:translateY(-150px);opacity:0">
-          <rect x="86" y="88" width="3" height="54" fill="#ea580c"/><rect x="89" y="88" width="4" height="54" fill="#a3a3a3"/><rect x="93" y="88" width="3" height="54" fill="#ea580c"/>
-          <text x="91" y="82" font-size="12" text-anchor="middle" fill="#ea580c">Zwischenstück</text>
+          <rect x="90" y="88" width="3" height="54" fill="#ea580c"/><rect x="93" y="88" width="4" height="54" fill="#a3a3a3"/><rect x="97" y="88" width="3" height="54" fill="#ea580c"/>
+          <text x="95" y="82" font-size="12" text-anchor="middle" fill="#ea580c">Zwischenstück</text>
         </g>
         <g id="kabel" class="blende" style="opacity:0">
-          <path d="M87 142 C 80 200, 200 230, 270 236" stroke="#111" stroke-width="3" fill="none"/>
-          <path d="M95 142 C 110 190, 280 200, 330 236" stroke="#dc2626" stroke-width="3" fill="none"/>
+          <path d="M91 142 C 84 200, 200 230, 270 236" stroke="#111" stroke-width="3" fill="none"/>
+          <path d="M99 142 C 114 190, 280 200, 330 236" stroke="#dc2626" stroke-width="3" fill="none"/>
           <g transform="translate(250,200)">
             <rect width="120" height="96" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
             <rect x="10" y="8" width="100" height="28" rx="4" fill="#d9f99d" stroke="#3f6212"/>
@@ -175,7 +175,7 @@
       const zw = svg.querySelector('#zwischen');
       zw.style.transform = s >= 1 ? 'translateY(0)' : 'translateY(-150px)';
       zw.style.opacity = s >= 1 ? 1 : 0;
-      svg.querySelector('#zelle1').style.transform = s >= 1 ? 'translateX(6px)' : '';
+      svg.querySelector('#feder').style.transform = s >= 1 ? 'scaleX(0.79)' : '';   // Feder wird vom Zwischenstück zusammengedrückt
       svg.querySelector('#kabel').style.opacity = s >= 2 ? 1 : 0;
       const st = svg.querySelector('#micstrom');
       st.style.opacity = s >= 3 ? 1 : 0;
@@ -217,14 +217,16 @@
           <svg class="schaltung" viewBox="0 0 460 300" id="lab">
             <!-- Batterie von außen -->
             <g id="aussen" class="blende">
-              <rect x="40" y="90" width="90" height="120" rx="12" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
-              <rect x="70" y="80" width="30" height="10" fill="#92400e"/>
-              <text x="85" y="155" font-size="16" text-anchor="middle" font-weight="700">1,5 V</text>
+              <rect x="75" y="70" width="20" height="10" fill="#92400e"/>
+              <rect x="60" y="80" width="50" height="160" rx="9" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
+              <text x="85" y="160" font-size="15" text-anchor="middle" font-weight="700">1,5 V</text>
+              <text x="85" y="100" font-size="15" text-anchor="middle" font-weight="700">+</text>
+              <text x="85" y="232" font-size="18" text-anchor="middle" font-weight="700">−</text>
             </g>
             <!-- Batterie innen: ideale Quelle + Innenwiderstand -->
             <g id="innen" class="blende unsichtbar">
               <rect x="30" y="60" width="110" height="190" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
-              <text x="85" y="78" font-size="12" text-anchor="middle" fill="#ea580c">innen in der Batterie</text>
+              <text x="85" y="76" font-size="10" text-anchor="middle" fill="#ea580c">innen in der Batterie</text>
               <circle cx="85" cy="185" r="22" fill="#fff" stroke="#334155" stroke-width="3"/>
               <text x="85" y="191" font-size="15" text-anchor="middle" font-weight="700">U₀</text>
               <rect x="72" y="95" width="26" height="54" fill="#fff" stroke="#ea580c" stroke-width="3"/>
@@ -243,8 +245,8 @@
             <rect x="366" y="90" width="28" height="110" fill="#fff" stroke="#334155" stroke-width="3"/>
             <text x="402" y="140" font-size="13">12 Ω</text><text x="402" y="156" font-size="11" fill="#64748b">„Mikrofon“</text>
             <!-- Voltmeter an den Polen -->
-            <path d="M85 40 H200 V110" class="draht" stroke="#dc2626"/>
-            <path d="M85 270 H200 V190" class="draht" stroke="#111"/>
+            <path d="M85 40 H200 V112" class="draht" stroke="#dc2626"/>
+            <path d="M85 270 H200 V188" class="draht" stroke="#111"/>
             <circle cx="200" cy="150" r="38" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
             <text x="200" y="146" font-size="12" text-anchor="middle">Voltmeter</text>
             <text id="vwert" x="200" y="166" font-size="16" text-anchor="middle" font-family="monospace" font-weight="700">1,58 V</text>

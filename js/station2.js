@@ -54,7 +54,12 @@
         <text x="345" y="202" font-size="12" fill="#cffafe" text-anchor="middle">vergleicht mit Vcc</text>
         <text x="410" y="258" font-size="12" fill="#fff" text-anchor="end">A0</text>
       </g>
-      ${widerstand('rArd', 345, 220, 290, ['', ''])}
+      <g id="rArd" class="blende unsichtbar">
+        <path d="M345 120 V215 M345 285 V300" class="draht"/>
+        <rect x="332" y="215" width="26" height="70" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
+        <text x="300" y="248" font-size="12" fill="#ea580c" font-weight="700" text-anchor="end">≈ 100 Ω</text>
+        <text x="300" y="263" font-size="11" fill="#ea580c" text-anchor="end">0,05 A</text>
+        <text id="rArd-i" x="0" y="0"></text></g>
 
       <!-- Batterie an A0 -->
       <path d="M420 254 H470 V275" class="draht" stroke="#dc2626"/>
@@ -69,9 +74,9 @@
       <!-- Servo -->
       <path d="M620 60 V180 M620 260 V390" class="draht"/>
       <g id="servo" class="blende">
-        <circle cx="620" cy="220" r="38" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+        <circle cx="620" cy="220" r="40" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
         <text x="620" y="229" font-size="26" text-anchor="middle" font-weight="800">M</text>
-        <text x="620" y="276" font-size="13" text-anchor="middle">Servo</text>
+        <text x="628" y="300" font-size="13">Servo</text>
       </g>
       ${widerstand('rServo', 620, 180, 260, ['R ≈ 10 Ω', ''])}
 
@@ -80,7 +85,7 @@
       <g id="relais" class="blende">
         <rect x="738" y="180" width="44" height="80" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="3"/>
         <path d="M748 195 q 24 8 0 16 q 24 8 0 16 q 24 8 0 16" stroke="#334155" stroke-width="2.5" fill="none"/>
-        <text x="760" y="276" font-size="13" text-anchor="middle">Relais-Spule</text>
+        <text x="768" y="300" font-size="13">Relais-Spule</text>
       </g>
       ${widerstand('rRel', 760, 180, 260, ['R ≈ 70 Ω', ''])}
 
