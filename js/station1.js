@@ -165,7 +165,7 @@
       </svg>
       <div class="meldung info" id="mictext"></div>
       <div class="reihe"><button class="btn grau" id="zur">← Schritt zurück</button><button class="btn" id="vor">Nächster Schritt →</button></div>
-      <div class="meldung schlecht"><b>Achtung:</b> Im A-Bereich das Multimeter <b>nie direkt an die Batterie</b> halten – das ist ein Kurzschluss (siehe Messgeräte-Training)!
+      <div class="meldung schlecht"><b>Achtung:</b> Das Multimeter im A-Bereich (Strommessung) <b>nie direkt an die Batterie anschließen</b> – das ist ein Kurzschluss (siehe Messgeräte-Training)!
       <br><b>Tipp:</b> Geht das Mikrofon im mA-Bereich aus, nehmt die 10-A-Buchse: Im mA-Bereich hat das Multimeter einen größeren eigenen Widerstand, und es bleibt weniger Spannung für das Mikrofon übrig.</div>
       </div>`;
     const svg = c.querySelector('#mic');
@@ -330,7 +330,7 @@
     { frage: 'Wie schließt man das Multimeter an, um den <b>Strom</b> zu messen?',
       antworten: ['Parallel zur Batterie', 'In Reihe – den Kreis auftrennen und das Multimeter dazwischen', 'Egal, Hauptsache der Drehschalter steht auf A'],
       richtig: 1, erklaerung: 'Der Strom muss durch das Messgerät hindurchfließen – also in Reihe.' },
-    { frage: 'Warum darf man im <b>A-Bereich</b> nie direkt an die Batterie gehen?',
+    { frage: 'Warum darf man das Multimeter im <b>A-Bereich</b> (Strommessung) nie direkt an die Batterie anschließen?',
       antworten: ['Weil dann ein Kurzschluss entsteht – das Multimeter hat im A-Bereich fast 0 Ω', 'Weil die Anzeige dann negativ wird', 'Weil die Batterie dann schneller lädt'],
       richtig: 0, erklaerung: 'Fast 0 Ω direkt an der Batterie = Kurzschluss. Die Sicherung im Multimeter brennt durch, die Batterie wird heiß.' },
     { frage: 'Wozu braucht man beim Mikrofon das <b>Zwischenstück</b> aus doppelseitiger Platine?',
