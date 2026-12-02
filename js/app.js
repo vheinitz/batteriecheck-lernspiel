@@ -19,9 +19,32 @@ const App = {
     this.zeigeSterne();
   },
 
+  /* Codewort: ein Tier je Punktestufe (10 Stufen). Die Kinder schicken es per WhatsApp,
+     ohne sich mit Namen anmelden zu müssen. Die Zuordnung kennt nur der Betreuer. */
+  CODEWOERTER: ['Qualle', 'Igel', 'Lama', 'Otter', 'Pinguin', 'Gecko', 'Flamingo', 'Wombat', 'Okapi', 'Axolotl'],
+  SCHWELLEN: [0, 1, 4, 7, 10, 13, 16, 19, 22, 25],     // ab so vielen Sternen gilt die Stufe; 25 = alle Sterne
+
+  gesamtSterne() { return Object.values(this.stand.sterne).reduce((a, b) => a + b, 0); },
+
+  codewort() {
+    const n = this.gesamtSterne();
+    let stufe = 0;
+    this.SCHWELLEN.forEach((s, i) => { if (n >= s) stufe = i; });
+    return this.CODEWOERTER[stufe];
+  },
+
+  whatsappLink() {
+    return 'https://wa.me/?text=' + encodeURIComponent('BatterieCheck-Codewort: ' + this.codewort());
+  },
+
   zeigeSterne() {
-    const n = Object.values(this.stand.sterne).reduce((a, b) => a + b, 0);
-    document.getElementById('sterne').textContent = '★ ' + n;
+    document.getElementById('sterne').textContent = '★ ' + this.gesamtSterne();
+    const cw = document.getElementById('codewort');
+    if (cw) { cw.textContent = '🐾 ' + this.codewort(); cw.href = this.whatsappLink(); }
+    const gross = document.getElementById('codewortGross');
+    if (gross) gross.textContent = this.codewort();
+    const wa = document.getElementById('codewortWa');
+    if (wa) wa.href = this.whatsappLink();
   },
 
   sterneSetzen(key, anzahl) {
@@ -56,6 +79,19 @@ const App = {
         <p>Letztes Jahr hat unser Batteriesortierer funktioniert – aber die Jury hat gefragt:
         <b>„Warum gerade 1,2 V?“</b> und <b>„Stimmt die Anzeige wirklich?“</b>
         Diesmal wollen wir es genau wissen. In drei Stationen trainiert ihr, was ihr für die Versuche braucht.</p>
+      </div>
+      <div class="karte codewortkarte">
+        <div>
+          <h3>🐾 Euer Codewort</h3>
+          <p>Ihr müsst euch nicht anmelden. Am Ende schickt ihr eurem Betreuer einfach euer <b>Codewort</b> per WhatsApp.
+          Es verrät ihm, wie viele Sterne ihr gesammelt habt – welches Wort für wie viele Sterne steht, bleibt geheim.
+          Das Wort ändert sich, sobald ihr neue Sterne bekommt.</p>
+        </div>
+        <div class="codewortbox">
+          <div class="leise">Euer Codewort gerade:</div>
+          <div id="codewortGross" class="codewortwort">${this.codewort()}</div>
+          <a id="codewortWa" class="btn gruen" target="_blank" rel="noopener" href="${this.whatsappLink()}">📲 Per WhatsApp schicken</a>
+        </div>
       </div>
       <div class="stationen" id="liste"></div>
       <div class="karte">
@@ -185,9 +221,17 @@ const App = {
     app.innerHTML = `<h2>📄 Messvorlagen</h2>
       <div class="karte">
         <h3>Zum Ausdrucken</h3>
-        <p>Die Messblätter öffnen sich in einem neuen Fenster – dort einfach drucken (A4).</p>
+        <p>Alle Messblätter als PDF (A4) – oder jedes Blatt einzeln:</p>
         <div class="reihe">
-          <a class="btn" target="_blank" href="vorlagen/messblaetter.html">Alle Messblätter</a>
+          <a class="btn" target="_blank" href="vorlagen/BatterieCheck2_Messblaetter.pdf">📄 Alle Messblätter (PDF)</a>
+        </div>
+        <div class="reihe">
+          <a class="btn grau" target="_blank" href="vorlagen/BatterieCheck2_Blatt1_Strom_am_Mikrofon.pdf">Blatt 1</a>
+          <a class="btn grau" target="_blank" href="vorlagen/BatterieCheck2_Blatt2_Batterieliste.pdf">Blatt 2</a>
+          <a class="btn grau" target="_blank" href="vorlagen/BatterieCheck2_Blatt3_Paare_im_Mikrofon.pdf">Blatt 3</a>
+          <a class="btn grau" target="_blank" href="vorlagen/BatterieCheck2_Blatt4_Probenprotokoll.pdf">Blatt 4</a>
+          <a class="btn grau" target="_blank" href="vorlagen/BatterieCheck2_Blatt5_Messkopf_Kontrolle.pdf">Blatt 5</a>
+          <a class="btn grau" target="_blank" href="vorlagen/messblaetter.html">als Webseite</a>
         </div>
         <ul>
           <li><b>Blatt 1 – Strom am Mikrofon</b>: Wie viel Strom braucht das Gerät?</li>

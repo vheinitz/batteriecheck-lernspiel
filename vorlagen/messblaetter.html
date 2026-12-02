@@ -22,6 +22,8 @@
   th { background: #e6e6e6; font-size: 9pt; height: auto; padding: 1mm 2mm; }
   td.vor { text-align: center; color: #333; }
   .klein td { height: 6.2mm; }
+  .projekt { display: flex; justify-content: space-between; font-size: 8.5pt; color: #333; border-bottom: 1.5px solid #000; padding-bottom: 1.5mm; margin-bottom: 3mm; }
+  .projekt b { font-size: 10pt; }
   .frage { margin-top: 4mm; border: 1px solid #000; height: 20mm; padding: 1mm 2mm; font-size: 9pt; }
 </style>
 </head>
@@ -131,6 +133,13 @@
 </section>
 
 <script>
+  // Kopfzeile mit Projektbezeichnung auf jedem Blatt
+  const seiten = document.querySelectorAll('.page');
+  seiten.forEach((sec, i) => {
+    sec.insertAdjacentHTML('afterbegin',
+      '<div class="projekt"><span><b>BatterieCheck 2.0</b> – Wie viel Spannung braucht unser Mikrofon für eine ganze Probe?</span>' +
+      '<span>Jugend forscht junior 2027 · Technik · Blatt ' + (i + 1) + '/' + seiten.length + '</span></div>');
+  });
   const zeilen = (id, n, spalten, prefix) => {
     const t = document.getElementById(id);
     for (let i = 1; i <= n; i++) {
