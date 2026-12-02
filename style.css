@@ -25,7 +25,10 @@ header {
 header h1 { font-size: 20px; margin: 0; flex: 1; }
 header h1 span { font-weight: 400; opacity: .7; margin-left: 6px; }
 #sterne { font-weight: 700; color: #fcd34d; font-size: 18px; }
-#codewort { color: #fff; background: #16a34a; border-radius: 20px; padding: 4px 12px; font-weight: 700; text-decoration: none; font-size: 15px; }
+#codewort { color: #fff; background: #16a34a; border-radius: 20px; padding: 4px 6px 4px 12px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.frage-link { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; color: #166534; font-weight: 800; font-size: 14px; text-decoration: none; vertical-align: middle; }
+.codewortwort .frage-link { width: 30px; height: 30px; font-size: 18px; background: #166534; color: #fff; margin-left: 6px; }
 .codewortkarte { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; border: 2px solid #86efac; background: #f0fdf4; }
 .codewortkarte > div:first-child { flex: 1 1 340px; }
 .codewortbox { flex: 0 0 auto; text-align: center; padding: 10px 20px; }

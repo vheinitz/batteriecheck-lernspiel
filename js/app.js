@@ -19,10 +19,24 @@ const App = {
     this.zeigeSterne();
   },
 
-  /* Codewort: ein Tier je Punktestufe (10 Stufen). Die Kinder schicken es per WhatsApp,
-     ohne sich mit Namen anmelden zu müssen. Die Zuordnung kennt nur der Betreuer. */
-  CODEWOERTER: ['Qualle', 'Igel', 'Lama', 'Otter', 'Pinguin', 'Gecko', 'Flamingo', 'Wombat', 'Okapi', 'Axolotl'],
-  SCHWELLEN: [0, 1, 4, 7, 10, 13, 16, 19, 22, 25],     // ab so vielen Sternen gilt die Stufe; 25 = alle Sterne
+  /* Codewort: eine berühmte Persönlichkeit der Elektrizitätslehre je Punktestufe (12 Stufen).
+     Die Kinder schicken es selbst per WhatsApp, ohne sich mit Namen anmelden zu müssen.
+     Welche Person für wie viele Sterne steht, kennt nur der Betreuer. */
+  CODEWOERTER: [
+    { name: 'Einstein', wiki: 'Albert_Einstein' },
+    { name: 'Faraday', wiki: 'Michael_Faraday' },
+    { name: 'Volta', wiki: 'Alessandro_Volta' },
+    { name: 'Galvani', wiki: 'Luigi_Galvani' },
+    { name: 'Ohm', wiki: 'Georg_Simon_Ohm' },
+    { name: 'Watt', wiki: 'James_Watt' },
+    { name: 'Ampère', wiki: 'Andr%C3%A9-Marie_Amp%C3%A8re' },
+    { name: 'Kirchhoff', wiki: 'Gustav_Robert_Kirchhoff' },
+    { name: 'Popov', wiki: 'Alexander_Stepanowitsch_Popow' },
+    { name: 'Jacobi', wiki: 'Moritz_Hermann_von_Jacobi' },
+    { name: 'Stoletow', wiki: 'Alexander_Grigorjewitsch_Stoletow' },
+    { name: 'Alferov', wiki: 'Schores_Iwanowitsch_Alfjorow' },
+  ],
+  SCHWELLEN: [0, 1, 3, 5, 7, 9, 11, 13, 15, 18, 21, 25],   // ab so vielen Sternen gilt die Stufe; 25 = alle Sterne
 
   gesamtSterne() { return Object.values(this.stand.sterne).reduce((a, b) => a + b, 0); },
 
@@ -33,19 +47,18 @@ const App = {
     return this.CODEWOERTER[stufe];
   },
 
-  whatsappLink() {
-    return 'https://wa.me/?text=' + encodeURIComponent('BatterieCheck-Codewort: ' + this.codewort());
-  },
+  wikiLink(cw) { return 'https://de.wikipedia.org/wiki/' + cw.wiki; },
 
   zeigeSterne() {
     document.getElementById('sterne').textContent = '★ ' + this.gesamtSterne();
-    const cw = document.getElementById('codewort');
-    if (cw) { cw.textContent = '🐾 ' + this.codewort(); cw.href = this.whatsappLink(); }
+    const cw = this.codewort();
+    const kopf = document.getElementById('codewortName');
+    if (kopf) kopf.textContent = '⚡ ' + cw.name;
     const gross = document.getElementById('codewortGross');
-    if (gross) gross.textContent = this.codewort();
-    const wa = document.getElementById('codewortWa');
-    if (wa) wa.href = this.whatsappLink();
+    if (gross) gross.textContent = cw.name;
+    document.querySelectorAll('.wikilink').forEach(a => { a.href = this.wikiLink(cw); a.title = 'Wer war ' + cw.name + '? (Wikipedia)'; });
   },
+
 
   sterneSetzen(key, anzahl) {
     if ((this.stand.sterne[key] || 0) < anzahl) this.stand.sterne[key] = anzahl;
@@ -82,15 +95,16 @@ const App = {
       </div>
       <div class="karte codewortkarte">
         <div>
-          <h3>🐾 Euer Codewort</h3>
+          <h3>⚡ Euer Codewort</h3>
           <p>Ihr müsst euch nicht anmelden. Am Ende schickt ihr eurem Betreuer einfach euer <b>Codewort</b> per WhatsApp.
-          Es verrät ihm, wie viele Sterne ihr gesammelt habt – welches Wort für wie viele Sterne steht, bleibt geheim.
-          Das Wort ändert sich, sobald ihr neue Sterne bekommt.</p>
+          Jedes Codewort ist der Name eines berühmten Forschers der Elektrizität. Es verrät, wie viele Sterne
+          ihr gesammelt habt – welche Person für wie viele Sterne steht, bleibt geheim. Das Codewort ändert sich,
+          sobald ihr neue Sterne bekommt. Mit dem <b>?</b> erfahrt ihr, wer das war.</p>
         </div>
         <div class="codewortbox">
           <div class="leise">Euer Codewort gerade:</div>
-          <div id="codewortGross" class="codewortwort">${this.codewort()}</div>
-          <a id="codewortWa" class="btn gruen" target="_blank" rel="noopener" href="${this.whatsappLink()}">📲 Per WhatsApp schicken</a>
+          <div class="codewortwort"><span id="codewortGross">${this.codewort().name}</span>
+            <a class="wikilink frage-link" target="_blank" rel="noopener" href="${this.wikiLink(this.codewort())}">?</a></div>
         </div>
       </div>
       <div class="stationen" id="liste"></div>
