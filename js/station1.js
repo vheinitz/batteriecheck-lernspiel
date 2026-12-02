@@ -5,10 +5,11 @@
   const R_LAST = 12;   // Ohm, simuliert das Mikrofon (ca. 120 mA pro Zelle)
 
   /* ===================== Schritt 1: Messgeräte-Training ===================== */
-  const AUFGABEN = [
-    { name: 'die <b>Spannung</b> am Widerstand', dial: 'V', platz: 'parallel' },
-    { name: 'den <b>Strom</b> durch den Widerstand', dial: 'A', platz: 'reihe' },
-    { name: 'den <b>Widerstand</b> selbst', dial: 'Ω', platz: 'aus' },
+  // Drei Aufbauten; jeder hat genau eine passende Betriebsart
+  const AUFBAUTEN = [
+    { platz: 'parallel', titel: 'Aufbau 1', text: 'Messspitzen links und rechts vom Widerstand', richtig: 'V' },
+    { platz: 'reihe', titel: 'Aufbau 2', text: 'Kreis aufgetrennt, Multimeter dazwischen', richtig: 'A' },
+    { platz: 'aus', titel: 'Aufbau 3', text: 'Widerstand ausgebaut, direkt daran gemessen', richtig: 'Ω' },
   ];
 
   // Was zeigt das Multimeter? Ergebnis für jede Kombination aus Drehschalter und Platzierung.
@@ -51,7 +52,7 @@
       teile = `${batt}<path d="M40 70 V30 H200 V58" class="draht"/>${widerstand(200, 58)}<path d="M200 102 V150 H40" class="draht"/>
         <path d="M200 64 H240" class="draht" stroke="#dc2626"/><path d="M200 96 H240" class="draht" stroke="#111"/>
         ${multimeter(240, 32, anzeige, dial)}
-        <path id="pfad" d="M40 70 V30 H200 V150 H40 Z" class="strom ${strom ? 'laeuft' : ''}" style="--dauer:${dauer};opacity:${strom ? 1 : 0}"/>`;
+        <path d="${zustand === 'kurz' ? 'M40 70 V30 H200 V64 H240 V96 H200 V150 H40 Z' : 'M40 70 V30 H200 V150 H40 Z'}" class="strom ${strom ? 'laeuft' : ''}" style="--dauer:${dauer};opacity:${strom ? 1 : 0}"/>`;
     } else if (platz === 'reihe') {
       teile = `${batt}<path d="M40 70 V30 H95" class="draht"/><path d="M95 30 V44" class="draht" stroke="#dc2626"/>
         <path d="M150 30 H200 V58" class="draht"/><path d="M150 30 V44" class="draht" stroke="#111"/>
@@ -69,61 +70,58 @@
   }
 
   function schrittMessgeraete(c, key) {
-    let aufgabe = 0, dial = null, platz = null;
     const geloest = new Set();
+    let gemeldet = false;
     c.innerHTML = `<div class="karte">
       <p>Ein Multimeter kann <b>Spannung (V)</b>, <b>Strom (A)</b> und <b>Widerstand (Ω)</b> messen –
-      aber jedes Mal muss es <b>anders angeschlossen</b> werden. Wählt Drehschalter und Anschlussart!</p>
-      <div class="frage" id="aufg"></div>
-      <div class="reihe"><span>Drehschalter:</span><div class="drehschalter" id="dial"></div></div>
-      <p>Wie schließt ihr das Multimeter an?</p>
+      aber jedes Mal muss es <b>anders angeschlossen</b> werden. Hier sind drei Aufbauten.
+      Stellt bei <b>jedem Multimeter</b> die passende Betriebsart ein und drückt „Messen“.</p>
       <div class="platzierungen" id="plaetze"></div>
-      <div class="reihe"><button class="btn" id="pruefen">Messen!</button></div>
-      <div id="ergebnis"></div></div>`;
-    const dialBox = c.querySelector('#dial'), plaetze = c.querySelector('#plaetze');
-    const PL = [['parallel', 'Messspitzen links und rechts vom Widerstand'], ['reihe', 'Kreis auftrennen, Multimeter dazwischen'], ['aus', 'Widerstand ausbauen, direkt daran messen']];
+      <div id="fertig"></div></div>`;
+    const plaetze = c.querySelector('#plaetze');
 
-    const neu = () => {
-      dial = null; platz = null;
-      c.querySelector('#aufg').innerHTML = `Aufgabe ${aufgabe + 1}/3: Messt ${AUFGABEN[aufgabe].name}.`;
-      dialBox.innerHTML = '';
+    AUFBAUTEN.forEach((a, nr) => {
+      let dial = null;
+      const karte = document.createElement('div');
+      karte.className = 'platz';
+      karte.style.cursor = 'default';
+      karte.innerHTML = `<b>${a.titel}</b><div class="leise">${a.text}</div>
+        <div class="bild"></div>
+        <div class="reihe" style="justify-content:center"><div class="drehschalter"></div></div>
+        <div class="reihe" style="justify-content:center"><button class="btn">Messen!</button></div>
+        <div class="rueck" style="text-align:left"></div>`;
+      const bildBox = karte.querySelector('.bild');
+      const dialBox = karte.querySelector('.drehschalter');
+      const rueck = karte.querySelector('.rueck');
+      const malen = (zustand, anzeige) => { bildBox.innerHTML = bild(a.platz, dial, zustand || 'aus', anzeige || ''); };
       ['V', 'A', 'Ω'].forEach(d => {
-        const b = document.createElement('button'); b.textContent = d;
-        b.onclick = () => { dial = d; dialBox.querySelectorAll('button').forEach(x => x.classList.toggle('gewaehlt', x === b)); malen(); };
+        const b = document.createElement('button');
+        b.textContent = d;
+        b.onclick = () => {
+          dial = d;
+          dialBox.querySelectorAll('button').forEach(x => x.classList.toggle('gewaehlt', x === b));
+          rueck.innerHTML = '';
+          malen();
+        };
         dialBox.appendChild(b);
       });
+      karte.querySelector('.btn').onclick = () => {
+        if (!dial) { rueck.innerHTML = '<div class="meldung info">Erst den Drehschalter einstellen.</div>'; return; }
+        const e = ergebnis(dial, a.platz);
+        const ok = dial === a.richtig;          // Ton und Text kommen aus derselben Prüfung
+        malen(e.zustand, e.anzeige);
+        rueck.innerHTML = `<div class="meldung ${ok ? 'gut' : 'schlecht'}">${e.text}</div>`;
+        if (e.zustand === 'kurz') App.ton('zisch'); else App.ton(ok ? 'richtig' : 'falsch');
+        if (ok) geloest.add(nr); else geloest.delete(nr);
+        if (geloest.size === AUFBAUTEN.length && !gemeldet) {
+          gemeldet = true;
+          App.sterneSetzen(key, 3); App.schrittFertig(key); setTimeout(() => App.ton('erfolg'), 350);
+          c.querySelector('#fertig').innerHTML = '<div class="meldung gut">Alle drei Messarten sitzen! ★★★<br>Merksatz: <b>Spannung parallel – Strom in Reihe – Widerstand stromlos.</b></div>';
+        }
+      };
       malen();
-      c.querySelector('#ergebnis').innerHTML = '';
-    };
-    const malen = () => {
-      plaetze.innerHTML = '';
-      PL.forEach(([p, txt]) => {
-        const d = document.createElement('div');
-        d.className = 'platz' + (platz === p ? ' gewaehlt' : '');
-        d.innerHTML = bild(p, dial, 'aus', '') + txt;
-        d.onclick = () => { platz = p; malen(); };
-        plaetze.appendChild(d);
-      });
-    };
-    c.querySelector('#pruefen').onclick = () => {
-      const box = c.querySelector('#ergebnis');
-      if (!dial || !platz) { box.innerHTML = '<div class="meldung info">Erst Drehschalter <b>und</b> Anschlussart wählen.</div>'; return; }
-      const e = ergebnis(dial, platz);
-      const a = AUFGABEN[aufgabe];
-      const ok = dial === a.dial && platz === a.platz;
-      if (e.zustand === 'kurz') App.ton('zisch'); else App.ton(ok ? 'richtig' : 'falsch');
-      box.innerHTML = `<div style="max-width:520px">${bild(platz, dial, e.zustand, e.anzeige)}</div>
-        <div class="meldung ${ok ? 'gut' : 'schlecht'}">${e.text}</div>`;
-      if (ok) {
-        geloest.add(aufgabe);
-        const weiter = App.knopf(aufgabe < 2 ? 'Nächste Aufgabe →' : 'Geschafft! ✓', 'gruen', () => {
-          if (aufgabe < 2) { aufgabe++; neu(); }
-          else { App.sterneSetzen(key, 3); App.schrittFertig(key); box.innerHTML = '<div class="meldung gut">Alle drei Messarten sitzen! ★★★ <br>Merksatz: <b>Spannung parallel – Strom in Reihe – Widerstand stromlos.</b></div>'; }
-        });
-        box.appendChild(weiter);
-      }
-    };
-    neu();
+      plaetze.appendChild(karte);
+    });
   }
 
   /* ===================== Schritt 2: Strom am Mikrofon ===================== */
