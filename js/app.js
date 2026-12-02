@@ -190,7 +190,13 @@ const App = {
         b.innerHTML = a;
         b.onclick = () => {
           ant.querySelectorAll('button').forEach(x => { x.disabled = true; });
-          if (j === f.richtig) { b.classList.add('richtig'); punkte++; this.ton('richtig'); }
+          if (j === f.richtig) {
+            b.classList.add('richtig'); punkte++; this.ton('richtig');
+            // Sterne sofort gutschreiben, damit sich das Codewort nach jeder Antwort aktualisiert
+            // (gleiche Regel wie am Ende, so als wären die restlichen Fragen falsch)
+            const live = punkte === fragen.length ? 3 : punkte >= fragen.length * 0.6 ? 2 : 1;
+            this.sterneSetzen(key, live);
+          }
           else { b.classList.add('falsch', 'wackeln'); ant.children[f.richtig].classList.add('richtig'); this.ton('falsch'); }
           erkl.innerHTML = (j === f.richtig ? '✅ ' : '💡 ') + f.erklaerung;
           erkl.classList.add('zeigen');

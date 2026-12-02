@@ -2,7 +2,7 @@
 'use strict';
 
 (function () {
-  const ZIELE = [3.0, 2.75, 2.5, 2.25, 2.0, 1.75, 1.5, 1.25, 1.0];
+  const ZIELE = [3.0, 2.5, 2.0, 1.5, 1.0];   // 5 Paare – mehr wird für die Kinder zu kompliziert
   const TOLERANZ = 0.06;   // V
   const R_LAST = 12;       // Ohm pro Zelle
 
@@ -171,7 +171,7 @@
         d.classList.add(ok ? 'ok' : 'nein');
         if (!ok) d.querySelector('.leise').innerHTML = `echt${mitLast ? ' unter Last' : ''}: ${fmt(echt)} V`;
       });
-      const sterne = richtig === ZIELE.length ? 3 : richtig >= 6 ? 2 : richtig >= 3 ? 1 : 0;
+      const sterne = richtig === ZIELE.length ? 3 : richtig >= 3 ? 2 : richtig >= 1 ? 1 : 0;
       if (sterne) App.sterneSetzen(key, sterne);
       if (sterne === 3) { App.schrittFertig(key); App.ton('erfolg'); } else App.ton(richtig ? 'richtig' : 'falsch');
       c.querySelector('#ergebnis').innerHTML = `<div class="meldung ${sterne === 3 ? 'gut' : 'info'}">
@@ -231,7 +231,7 @@
       <div class="reihe">
         Ziele von <input id="von" type="number" step="0.05" value="3.0" style="width:80px"> V
         bis <input id="bis" type="number" step="0.05" value="1.0" style="width:80px"> V
-        in Schritten von <input id="schritt" type="number" step="0.05" value="0.25" style="width:80px"> V
+        in Schritten von <input id="schritt" type="number" step="0.05" value="0.5" style="width:80px"> V
       </div>
       <div class="reihe"><button class="btn" id="finden">🔎 Paare finden</button><button class="btn grau" id="drucken">🖨 Drucken</button></div>
       <div id="paare"></div></div>`;

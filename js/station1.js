@@ -113,6 +113,7 @@
         rueck.innerHTML = `<div class="meldung ${ok ? 'gut' : 'schlecht'}">${e.text}</div>`;
         if (e.zustand === 'kurz') App.ton('zisch'); else App.ton(ok ? 'richtig' : 'falsch');
         if (ok) geloest.add(nr); else geloest.delete(nr);
+        if (geloest.size) App.sterneSetzen(key, geloest.size);   // 1 Stern je richtig eingestelltem Aufbau, sofort
         if (geloest.size === AUFBAUTEN.length && !gemeldet) {
           gemeldet = true;
           App.sterneSetzen(key, 3); App.schrittFertig(key); setTimeout(() => App.ton('erfolg'), 350);
@@ -309,6 +310,7 @@
       const { z, i, uLast, uLeer } = rechne();
       if (protokoll.some(p => p.name === z.name)) return;
       protokoll.push({ name: z.name, uLeer, uLast, ri: (uLeer - uLast) / i });
+      if (protokoll.length >= 2) App.sterneSetzen(key, 1);
       c.querySelector('#prot').innerHTML = protokoll.map(p =>
         `<tr><td>${p.name}</td><td>${fmt(p.uLeer)} V</td><td>${fmt(p.uLast)} V</td><td>${fmt(p.uLeer - p.uLast)} V</td><td>${fmt(p.ri)} Ω</td></tr>`).join('');
       App.ton('richtig');
