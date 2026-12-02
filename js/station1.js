@@ -50,19 +50,19 @@
     const widerstand = (x, y) => `<rect x="${x - 9}" y="${y}" width="18" height="44" fill="#fff" stroke="#334155" stroke-width="3"/><text x="${x + 14}" y="${y + 27}" font-size="12">12 Ω</text>`;
     if (platz === 'parallel') {
       teile = `${batt}<path d="M40 70 V30 H200 V58" class="draht"/>${widerstand(200, 58)}<path d="M200 102 V150 H40" class="draht"/>
-        <path d="M200 64 H240" class="draht" stroke="#dc2626"/><path d="M200 96 H240" class="draht" stroke="#111"/>
+        <path d="M200 64 H240" class="draht" style="stroke:#dc2626"/><path d="M200 96 H240" class="draht" style="stroke:#111"/>
         ${multimeter(240, 32, anzeige, dial)}
         <path d="${zustand === 'kurz' ? 'M40 70 V30 H200 V64 H240 V96 H200 V150 H40 Z' : 'M40 70 V30 H200 V150 H40 Z'}" class="strom ${strom ? 'laeuft' : ''}" style="--dauer:${dauer};opacity:${strom ? 1 : 0}"/>`;
     } else if (platz === 'reihe') {
-      teile = `${batt}<path d="M40 70 V30 H95" class="draht"/><path d="M95 30 V44" class="draht" stroke="#dc2626"/>
-        <path d="M150 30 H200 V58" class="draht"/><path d="M150 30 V44" class="draht" stroke="#111"/>
+      teile = `${batt}<path d="M40 70 V30 H95" class="draht"/><path d="M95 30 V44" class="draht" style="stroke:#dc2626"/>
+        <path d="M150 30 H200 V58" class="draht"/><path d="M150 30 V44" class="draht" style="stroke:#111"/>
         ${multimeter(84, 40, anzeige, dial)}
         ${widerstand(200, 58)}<path d="M200 102 V150 H40" class="draht"/>
         <path d="M40 70 V30 H200 V150 H40 Z" class="strom ${strom ? 'laeuft' : ''}" style="--dauer:${dauer};opacity:${strom ? 1 : 0}"/>`;
     } else {
       teile = `${batt}<path d="M40 70 V30 H140" class="draht"/><path d="M40 150 H140" class="draht"/>
         <text x="146" y="34" font-size="11" fill="#64748b">offen</text>
-        ${widerstand(220, 58)}<path d="M220 58 V48 H245" class="draht" stroke="#dc2626"/><path d="M220 102 V116 H245" class="draht" stroke="#111"/>
+        ${widerstand(220, 58)}<path d="M220 58 V48 H245" class="draht" style="stroke:#dc2626"/><path d="M220 102 V116 H245" class="draht" style="stroke:#111"/>
         ${multimeter(245, 40, anzeige, dial)}`;
     }
     const kurz = zustand === 'kurz' ? `<text x="160" y="175" font-size="18" fill="#dc2626" font-weight="800" text-anchor="middle">⚡ KURZSCHLUSS ⚡</text>` : '';
@@ -245,8 +245,8 @@
             <rect x="366" y="90" width="28" height="110" fill="#fff" stroke="#334155" stroke-width="3"/>
             <text x="402" y="140" font-size="13">12 Ω</text><text x="402" y="156" font-size="11" fill="#64748b">„Mikrofon“</text>
             <!-- Voltmeter an den Polen -->
-            <path d="M85 40 H200 V112" class="draht" stroke="#dc2626"/>
-            <path d="M85 270 H200 V188" class="draht" stroke="#111"/>
+            <path d="M85 40 H200 V112" class="draht" style="stroke:#dc2626"/>
+            <path d="M85 270 H200 V188" class="draht" style="stroke:#111"/>
             <circle cx="200" cy="150" r="38" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
             <text x="200" y="146" font-size="12" text-anchor="middle">Voltmeter</text>
             <text id="vwert" x="200" y="166" font-size="16" text-anchor="middle" font-family="monospace" font-weight="700">1,58 V</text>

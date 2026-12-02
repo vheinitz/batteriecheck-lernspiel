@@ -27,13 +27,13 @@
         <rect x="${x - 13}" y="${y1}" width="26" height="${y2 - y1}" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
         <text x="${x + 20}" y="${(y1 + y2) / 2 - 4}" font-size="13" fill="#ea580c" font-weight="700">${text[0]}</text>
         <text x="${x + 20}" y="${(y1 + y2) / 2 + 13}" font-size="12" fill="#ea580c" id="${id}-i">${text[1]}</text></g>`;
-    return `<svg class="schaltung" viewBox="0 0 920 430" id="szene">
+    return `<svg class="schaltung" viewBox="0 0 980 430" id="szene">
       <!-- Schienen -->
       <path d="M70 180 V60 H110" class="draht"/>
-      <path id="kabel" d="M110 60 q 15 -14 30 0 t 30 0 t 30 0 t 30 0" class="draht blende" stroke="#475569"/>
-      <path d="M230 60 H520" class="draht"/>
+      <path id="kabel" d="M110 60 q 15 -14 30 0 t 30 0 t 30 0 t 30 0" class="draht blende" style="stroke:#475569"/>
+      <path id="hauptschiene" d="M230 60 H520" class="draht"/>
       <path id="motorschiene" d="M520 60 H800" class="draht"/>
-      <path d="M70 270 V390 H880" class="draht"/>
+      <path d="M70 270 V390 H940" class="draht"/>
       <text x="300" y="414" font-size="12" fill="#64748b">Masse (GND)</text>
       <text x="245" y="50" font-size="13" font-weight="700" id="vcclabel">Vcc = 4,96 V</text>
 
@@ -62,14 +62,23 @@
         <text id="rArd-i" x="0" y="0"></text></g>
 
       <!-- Batterie an A0 -->
-      <path d="M420 254 H470 V275" class="draht" stroke="#dc2626"/>
+      <path id="a0draht" class="draht blende" d="M420 254 H470 V275" style="stroke:#dc2626"/>
+      <g id="adsChip" class="blende" style="opacity:0">
+        <path d="M470 210 V275" class="draht" style="stroke:#dc2626"/>
+        <path d="M440 180 H420" class="draht" style="stroke:#6d28d9"/>
+        <text x="430" y="172" font-size="11" fill="#6d28d9" text-anchor="middle">I²C</text>
+        <rect x="440" y="150" width="104" height="60" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="492" y="174" font-size="14" text-anchor="middle" font-weight="700" fill="#4c1d95">ADS1115</text>
+        <text x="492" y="192" font-size="10" text-anchor="middle" fill="#4c1d95">eigene Referenz</text>
+        <text x="492" y="204" font-size="10" text-anchor="middle" fill="#4c1d95">2,048 V</text>
+      </g>
       <line x1="452" y1="275" x2="488" y2="275" stroke="#334155" stroke-width="4"/>
       <line x1="460" y1="285" x2="480" y2="285" stroke="#334155" stroke-width="7"/>
       <path d="M470 285 V390" class="draht"/>
       <text x="496" y="284" font-size="12">Batterie</text><text x="496" y="299" font-size="12">(echt 1,30 V)</text>
 
       <!-- Trennstelle für die Lösung -->
-      <g id="schnitt" class="blende" style="opacity:0"><text x="520" y="66" font-size="22" text-anchor="middle">✂</text></g>
+      <g id="schnitt" class="blende" style="opacity:0"><text x="520" y="46" font-size="20" text-anchor="middle">✂</text><text x="520" y="84" font-size="11" text-anchor="middle" fill="#64748b">getrennt</text></g>
 
       <!-- Servo -->
       <path d="M620 60 V180 M620 260 V390" class="draht"/>
@@ -91,11 +100,11 @@
 
       <!-- zweites Netzteil (Lösung) -->
       <g id="netz2" class="blende" style="opacity:0">
-        <path d="M800 60 H860 V180 M860 270 V390" class="draht" stroke="#ea580c"/>
-        <rect x="815" y="180" width="95" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
-        <text x="862" y="212" font-size="12" text-anchor="middle">eigenes</text>
-        <text x="862" y="228" font-size="12" text-anchor="middle">Netzteil</text>
-        <text x="862" y="250" font-size="14" text-anchor="middle" font-weight="700">für Motoren</text>
+        <path d="M800 60 H925 V180 M925 270 V390" class="draht" style="stroke:#ea580c"/>
+        <rect x="878" y="180" width="95" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="925" y="212" font-size="12" text-anchor="middle">eigenes</text>
+        <text x="925" y="228" font-size="12" text-anchor="middle">Netzteil</text>
+        <text x="925" y="250" font-size="14" text-anchor="middle" font-weight="700">für Motoren</text>
       </g>
 
       <!-- Strom im Kabel -->
@@ -149,6 +158,12 @@
       svg.querySelector('#schnitt').style.opacity = z.eigeneVersorgung ? 1 : 0;
       svg.querySelector('#netz2').style.opacity = z.eigeneVersorgung ? 1 : 0;
       svg.querySelector('#motorschiene').style.stroke = z.eigeneVersorgung ? '#ea580c' : '';
+      // echte Lücke in der Leitung zwischen Arduino-Teil und Motoren
+      svg.querySelector('#hauptschiene').setAttribute('d', z.eigeneVersorgung ? 'M230 60 H505' : 'M230 60 H520');
+      svg.querySelector('#motorschiene').setAttribute('d', z.eigeneVersorgung ? 'M535 60 H800' : 'M520 60 H800');
+      // ADS1115: Batterie geht an den Messchip statt an A0
+      svg.querySelector('#adsChip').style.opacity = z.ads ? 1 : 0;
+      svg.querySelector('#a0draht').style.opacity = z.ads ? 0 : 1;
       // Strom im Kabel: je mehr Strom, desto schneller
       svg.querySelector('#kstrom').style.setProperty('--dauer', clamp(0.06 / r.iKabel, 0.12, 1.5).toFixed(2) + 's');
       svg.querySelector('#vcclabel').textContent = 'Vcc = ' + fmt(r.vcc) + ' V';
