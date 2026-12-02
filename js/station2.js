@@ -238,7 +238,7 @@
 
   const FRAGEN = [
     { frage: 'Womit vergleicht <code>analogRead()</code> die Spannung an A0?',
-      antworten: ['Mit genau 5,000 V', 'Mit der Versorgungsspannung Vcc, die gerade am Arduino anliegt', 'Mit der Batteriespannung'],
+      antworten: ['Mit genau 5,000 V', 'Mit der Versorgungsspannung Vcc, die gerade am Arduino anliegt – unser Programm rechnet aber immer mit 5 V', 'Mit der Batteriespannung'],
       richtig: 1, erklaerung: '1023 bedeutet „so viel wie Vcc“. Ist Vcc kleiner als 5 V, stimmt die Umrechnung mit 5 V nicht mehr.' },
     { frage: 'Warum sinkt Vcc, wenn der Servo läuft?',
       antworten: ['Der Servo erzeugt Gegenspannung', 'Mehr Strom fließt durchs Kabel; an dessen Widerstand bleibt mehr Spannung hängen', 'Der Arduino schaltet in einen Sparmodus'],
