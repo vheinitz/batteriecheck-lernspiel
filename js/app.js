@@ -36,7 +36,8 @@ const App = {
     { name: 'Stoletow', wiki: 'Alexander_Grigorjewitsch_Stoletow' },
     { name: 'Alferov', wiki: 'Schores_Iwanowitsch_Alfjorow' },
   ],
-  SCHWELLEN: [0, 1, 3, 5, 7, 9, 11, 13, 15, 18, 21, 25],   // ab so vielen Sternen gilt die Stufe; 25 = alle Sterne
+  // ab so vielen Punkten gilt die Stufe; 40 = alle Punkte (Station 1: 17, Station 2: 9, Station 3: 14)
+  SCHWELLEN: [0, 1, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40],
 
   gesamtSterne() { return Object.values(this.stand.sterne).reduce((a, b) => a + b, 0); },
 
@@ -50,7 +51,7 @@ const App = {
   wikiLink(cw) { return 'https://de.wikipedia.org/wiki/' + cw.wiki; },
 
   zeigeSterne() {
-    document.getElementById('sterne').textContent = '★ ' + this.gesamtSterne();
+    document.getElementById('sterne').textContent = this.gesamtSterne() + ' Punkte';
     const cw = this.codewort();
     const kopf = document.getElementById('codewortName');
     if (kopf) kopf.textContent = '⚡ ' + cw.name;
@@ -97,9 +98,9 @@ const App = {
         <div>
           <h3>⚡ Euer Codewort</h3>
           <p>Ihr müsst euch nicht anmelden. Am Ende schickt ihr eurem Betreuer einfach euer <b>Codewort</b> per WhatsApp.
-          Jedes Codewort ist der Name eines berühmten Forschers der Elektrizität. Es verrät, wie viele Sterne
-          ihr gesammelt habt – welche Person für wie viele Sterne steht, bleibt geheim. Das Codewort ändert sich,
-          sobald ihr neue Sterne bekommt. Mit dem <b>?</b> erfahrt ihr, wer das war.</p>
+          Jedes Codewort ist der Name eines berühmten Forschers der Elektrizität. Es verrät, wie viele Punkte
+          ihr gesammelt habt – welche Person für wie viele Punkte steht, bleibt geheim. Jede richtige Antwort bringt
+          einen Punkt, und das Codewort ändert sich, sobald ihr genug neue Punkte habt. Mit dem <b>?</b> erfahrt ihr, wer das war.</p>
         </div>
         <div class="codewortbox">
           <div class="leise">Euer Codewort gerade:</div>
@@ -121,7 +122,7 @@ const App = {
       d.innerHTML = `<div class="icon">${st.icon}</div>
         <div class="nr">Station ${st.nr}</div><h3>${st.titel}</h3>
         <div class="leise">${st.beschreibung}</div>
-        <div class="stern">${sterne ? '★ ' + sterne : ''}</div>`;
+        <div class="stern">${sterne ? sterne + ' Punkte' : ''}</div>`;
       d.onclick = () => { location.hash = '#' + st.id + '-0'; };
       liste.appendChild(d);
     }
@@ -163,8 +164,8 @@ const App = {
     let i = 0, punkte = 0;
     const zeige = () => {
       if (i >= fragen.length) {
-        const sterne = punkte === fragen.length ? 3 : punkte >= fragen.length * 0.6 ? 2 : punkte > 0 ? 1 : 0;
-        this.sterneSetzen(key, sterne);
+        const sterne = punkte === fragen.length ? 3 : punkte >= fragen.length * 0.6 ? 2 : punkte > 0 ? 1 : 0;   // nur zur Anzeige
+        this.sterneSetzen(key, punkte);
         this.schrittFertig(key);
         container.innerHTML = `<div class="karte" style="text-align:center">
           <div style="font-size:48px">${'★'.repeat(sterne)}${'☆'.repeat(3 - sterne)}</div>
@@ -192,10 +193,8 @@ const App = {
           ant.querySelectorAll('button').forEach(x => { x.disabled = true; });
           if (j === f.richtig) {
             b.classList.add('richtig'); punkte++; this.ton('richtig');
-            // Sterne sofort gutschreiben, damit sich das Codewort nach jeder Antwort aktualisiert
-            // (gleiche Regel wie am Ende, so als wären die restlichen Fragen falsch)
-            const live = punkte === fragen.length ? 3 : punkte >= fragen.length * 0.6 ? 2 : 1;
-            this.sterneSetzen(key, live);
+            // jede richtige Antwort zählt sofort einen Punkt (gespeichert wird das beste Ergebnis je Quiz)
+            this.sterneSetzen(key, punkte);
           }
           else { b.classList.add('falsch', 'wackeln'); ant.children[f.richtig].classList.add('richtig'); this.ton('falsch'); }
           erkl.innerHTML = (j === f.richtig ? '✅ ' : '💡 ') + f.erklaerung;

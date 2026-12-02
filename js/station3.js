@@ -1,4 +1,4 @@
-/* Station 3 (Problem 1): Batteriepaare von 3 V bis 1 V finden – ohne und mit Last – plus Paarfinder für echte Batterien. */
+/* Station 3 (Problem 1): Batteriepaare von 3 V bis 1 V finden – ohne und mit Last. */
 'use strict';
 
 (function () {
@@ -172,7 +172,7 @@
         if (!ok) d.querySelector('.leise').innerHTML = `echt${mitLast ? ' unter Last' : ''}: ${fmt(echt)} V`;
       });
       const sterne = richtig === ZIELE.length ? 3 : richtig >= 3 ? 2 : richtig >= 1 ? 1 : 0;
-      if (sterne) App.sterneSetzen(key, sterne);
+      if (richtig) App.sterneSetzen(key, richtig);   // 1 Punkt je richtigem Paar
       if (sterne === 3) { App.schrittFertig(key); App.ton('erfolg'); } else App.ton(richtig ? 'richtig' : 'falsch');
       c.querySelector('#ergebnis').innerHTML = `<div class="meldung ${sterne === 3 ? 'gut' : 'info'}">
         <b>${richtig} von ${ZIELE.length} Paaren passen</b> ${'★'.repeat(sterne)} · ${messungen} Messungen.
@@ -211,74 +211,8 @@
       Fachwort: <b>Mindestbetriebsspannung</b>.</p>
       <div class="meldung info"><b>Wichtig:</b> Das Mikrofon zieht Strom. Was zählt, ist die Spannung <b>unter Last</b>.
       Deshalb messt ihr jedes Paar kurz vor dem Einsetzen mit dem Lastwiderstand (Station 1).</div>
-      <p>Im Spiel übt ihr das Paare-Finden. Danach könnt ihr eure <b>echten</b> Messwerte eintippen, und der Paarfinder schlägt Paare vor.</p>
+      <p>Im Spiel übt ihr das Paare-Finden – erst ohne, dann mit Last.</p>
     </div>`;
-  }
-
-  /* ---------- Paarfinder für echte Batterien ---------- */
-  function paarfinder(c, key) {
-    const speicher = 'batteriecheck-paarfinder';
-    c.innerHTML = `<div class="karte">
-      <p>Tippt eure gemessenen Batterien ein: <b>eine Zeile pro Batterie</b>: Nummer, Spannung ohne Last, Spannung mit Last
-      (Komma oder Punkt, getrennt durch Leerzeichen oder Semikolon). Die Last-Spalte darf fehlen.</p>
-      <textarea id="eingabe" rows="10" placeholder="B01; 1,55; 1,47&#10;B02; 1,21; 0,98&#10;B03; 0,92; 0,61"></textarea>
-      <div class="reihe">
-        <label><input type="radio" name="basis" value="last" checked> mit Last vergleichen</label>
-        <label><input type="radio" name="basis" value="leer"> ohne Last vergleichen</label>
-      </div>
-      <div class="reihe"><label><input type="checkbox" id="mehrfach" checked> Eine Batterie darf in mehreren Paaren vorkommen
-        (die Paare werden ja nacheinander ins Mikrofon gesetzt)</label></div>
-      <div class="reihe">
-        Ziele von <input id="von" type="number" step="0.05" value="3.0" style="width:80px"> V
-        bis <input id="bis" type="number" step="0.05" value="1.0" style="width:80px"> V
-        in Schritten von <input id="schritt" type="number" step="0.05" value="0.5" style="width:80px"> V
-      </div>
-      <div class="reihe"><button class="btn" id="finden">🔎 Paare finden</button><button class="btn grau" id="drucken">🖨 Drucken</button></div>
-      <div id="paare"></div></div>`;
-    const ta = c.querySelector('#eingabe');
-    try { ta.value = localStorage.getItem(speicher) || ''; } catch (e) { /* egal */ }
-
-    c.querySelector('#finden').onclick = () => {
-      try { localStorage.setItem(speicher, ta.value); } catch (e) { /* egal */ }
-      const basis = c.querySelector('input[name=basis]:checked').value;
-      const zahl = s => parseFloat(String(s).replace(',', '.'));
-      const zellen = ta.value.split('\n').map(z => z.trim()).filter(Boolean).map(z => {
-        const t = z.split(/[;\t ]+/);
-        return { nr: t[0], leer: zahl(t[1]), last: zahl(t[2]) };
-      }).filter(z => !isNaN(basis === 'last' ? z.last : z.leer));
-      const wert = z => basis === 'last' ? z.last : z.leer;
-      const mehrfach = c.querySelector('#mehrfach').checked;
-      const von = zahl(c.querySelector('#von').value), bis = zahl(c.querySelector('#bis').value), schritt = Math.abs(zahl(c.querySelector('#schritt').value)) || 0.25;
-      const ziele = [];
-      for (let t = von; t >= bis - 1e-9; t -= schritt) ziele.push(Math.round(t * 100) / 100);
-      // alle Kombinationen (Ziel, Paar) nach Abweichung sortieren, dann gierig vergeben
-      const kand = [];
-      for (const T of ziele)
-        for (let i = 0; i < zellen.length; i++)
-          for (let j = i + 1; j < zellen.length; j++)
-            kand.push({ T, a: zellen[i], b: zellen[j], fehler: Math.abs(wert(zellen[i]) + wert(zellen[j]) - T) });
-      kand.sort((x, y) => x.fehler - y.fehler);
-      const vergeben = new Map(), benutzt = new Set();
-      for (const k of kand) {
-        if (vergeben.has(k.T)) continue;
-        if (!mehrfach && (benutzt.has(k.a.nr) || benutzt.has(k.b.nr))) continue;
-        vergeben.set(k.T, k); benutzt.add(k.a.nr); benutzt.add(k.b.nr);
-      }
-      const zeilen = ziele.map(T => {
-        const k = vergeben.get(T);
-        if (!k) return `<tr><td>${fmt(T)} V</td><td colspan="3" class="leise">keine Batterien mehr übrig</td></tr>`;
-        const summe = wert(k.a) + wert(k.b);
-        const gut = k.fehler <= TOLERANZ;
-        return `<tr><td><b>${fmt(T)} V</b></td><td>${k.a.nr} + ${k.b.nr}</td><td>${fmt(summe)} V</td>
-          <td style="color:${gut ? 'var(--gruen)' : 'var(--orange)'}">${summe >= T ? '+' : '−'}${fmt(k.fehler)} V</td></tr>`;
-      }).join('');
-      c.querySelector('#paare').innerHTML = zellen.length < 2 ? '<div class="meldung schlecht">Mindestens zwei Batterien mit Werten eingeben.</div>' :
-        `<h3>Vorschlag (${basis === 'last' ? 'mit Last' : 'ohne Last'})</h3>
-        <table class="tab"><thead><tr><th>Ziel</th><th>Paar</th><th>Summe</th><th>Abweichung</th></tr></thead><tbody>${zeilen}</tbody></table>
-        <p class="leise">Orange = mehr als ±${fmt(TOLERANZ)} V daneben: Da fehlen passende Batterien – sammelt mehr leere oder volle Zellen.</p>`;
-      App.schrittFertig(key);
-    };
-    c.querySelector('#drucken').onclick = () => window.print();
   }
 
   const FRAGEN = [
@@ -299,12 +233,11 @@
   App.registriere({
     id: 's3', nr: 3, icon: '🔋',
     titel: 'Batteriepaare: 3 V bis 1 V',
-    beschreibung: 'Ohne Netzteil herausfinden, ab wann das Mikrofon versagt: das Paare-Spiel ohne und mit Last – und der Paarfinder für eure echten Batterien.',
+    beschreibung: 'Ohne Netzteil die Mindestspannung des Mikrofons finden: das Paare-Spiel ohne und mit Last.',
     schritte: [
       { titel: 'Die Idee', render: einfuehrung },
       { titel: 'Spiel: ohne Last', render: (c, k) => spiel(c, k, false) },
       { titel: 'Spiel: mit Last', render: (c, k) => spiel(c, k, true) },
-      { titel: 'Paarfinder (echte Batterien)', render: paarfinder },
       { titel: 'Quiz', render: (c, k) => App.quiz(c, FRAGEN, k) },
     ],
   });

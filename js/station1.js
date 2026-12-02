@@ -113,7 +113,7 @@
         rueck.innerHTML = `<div class="meldung ${ok ? 'gut' : 'schlecht'}">${e.text}</div>`;
         if (e.zustand === 'kurz') App.ton('zisch'); else App.ton(ok ? 'richtig' : 'falsch');
         if (ok) geloest.add(nr); else geloest.delete(nr);
-        if (geloest.size) App.sterneSetzen(key, geloest.size);   // 1 Stern je richtig eingestelltem Aufbau, sofort
+        if (geloest.size) App.sterneSetzen(key, geloest.size);   // 1 Punkt je richtig eingestelltem Aufbau, sofort
         if (geloest.size === AUFBAUTEN.length && !gemeldet) {
           gemeldet = true;
           App.sterneSetzen(key, 3); App.schrittFertig(key); setTimeout(() => App.ton('erfolg'), 350);
@@ -310,12 +310,12 @@
       const { z, i, uLast, uLeer } = rechne();
       if (protokoll.some(p => p.name === z.name)) return;
       protokoll.push({ name: z.name, uLeer, uLast, ri: (uLeer - uLast) / i });
-      if (protokoll.length >= 2) App.sterneSetzen(key, 1);
+      App.sterneSetzen(key, protokoll.length);   // 1 Punkt je eingetragener Zelle
       c.querySelector('#prot').innerHTML = protokoll.map(p =>
         `<tr><td>${p.name}</td><td>${fmt(p.uLeer)} V</td><td>${fmt(p.uLast)} V</td><td>${fmt(p.uLeer - p.uLast)} V</td><td>${fmt(p.ri)} Ω</td></tr>`).join('');
       App.ton('richtig');
       if (protokoll.length >= 4) {
-        App.sterneSetzen(key, 2); App.schrittFertig(key);
+        App.schrittFertig(key);
         c.querySelector('#erkenntnis').innerHTML = `<div class="meldung gut">
           <b>Was fällt euch auf?</b><br>
           • Jede Batterie hat innen einen kleinen Widerstand, den <b>Innenwiderstand Rᵢ</b>. Fließt Strom, „bleibt“ an ihm ein Teil der Spannung in der Batterie.<br>

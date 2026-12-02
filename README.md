@@ -10,7 +10,7 @@ Jugend-forscht-junior-Projekts: Wie zuverlässig kann man Batterien anhand ihrer
    mit Zwischenstück messen; Innenwiderstand-Labor mit „Röntgenblick“ in die Batterie.
 2. **Warum die Messung 2026 nicht stimmte** – Servo und Relais lassen die Versorgungsspannung
    absacken; per Überblendung als Widerstandsnetz erklärt; Lösung mit eigenem Netzteil und ADS1115.
-3. **Batteriepaare von 3 V bis 1 V** – Paare-Spiel ohne und mit Last; Paarfinder für echte Messwerte.
+3. **Batteriepaare von 3 V bis 1 V** – Paare-Spiel ohne und mit Last.
 
 Messvorlagen zum Drucken und als CSV: `vorlagen/`.
 

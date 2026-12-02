@@ -230,12 +230,13 @@
       if (modus === 'loesung') {
         if (z.servo && z.eigeneVersorgung && !z.ads) getestet.add('netz');
         if (z.servo && z.ads) getestet.add('ads');
+        if (getestet.size) App.sterneSetzen(key, getestet.size);   // 1 Punkt je ausprobierter Lösung
         let t = '';
         if (getestet.has('netz')) t += '① Eigenes Netzteil: Vcc bleibt stabil, der Fehler wird winzig. ';
         if (getestet.has('ads')) t += '② ADS1115: misst richtig, sogar wenn Vcc schwankt. ';
         if (getestet.has('netz') && getestet.has('ads')) {
           t += '<br><b>Für BatterieCheck 2.0 nehmen wir beides</b> – doppelt sicher. Und gemessen wird trotzdem erst, wenn die Motoren stillstehen.';
-          App.sterneSetzen(key, 2); App.schrittFertig(key);
+          App.schrittFertig(key);
         }
         m.innerHTML = t ? `<div class="meldung gut">${t}</div>` : '';
       }
